@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="cameraView" class="view cameraView" hidden>
+        <div id="cameraViewLayout">
+            <div id="barcodeFeed"></div>
+            <div class="barcode-overlay"></div>
+        </div>
+    </div>
+    <canvas id="canvas" hidden></canvas>
+    <div class="infoView view" id="infoView" hidden>
+        <div id="infoViewLayout">
+            <pre id="rawData"></pre>
+            <button id="scanAgainButton">New Picture</button>
+            <div class="cardContainer">
+                <div class="card"></div>
+            </div>
+        </div>
+    </div>
+    <div id="loadingView" class="view" hidden>
+        <div class="loadingLayout">
+            <p>Looking up product…</p>
+        </div>
+    </div>
+
+
+    <script src="https://unpkg.com/@ericblade/quagga2/dist/quagga.min.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>

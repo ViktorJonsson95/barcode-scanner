@@ -1,0 +1,103 @@
+/* MOBILE FIRST */
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --background-color: #1A2634;
+    --secondary-color: #203E5F;
+    --accent-color: #FFCC00;
+    --text-color-light: #FEE5B1;
+    --text-color-dark: #1A2634;
+    --font-main: 'Inter', sans-serif;
+    --spacing-lg: 1.5rem;
+    --border-radius: 1.5rem;
+}
+
+body {
+    background-color: var(--background-color);
+    /* display: flex; */
+    /* flex-direction: column; */
+    padding: var(--spacing-lg);
+    align-items: center;
+}
+
+.view {
+    border: 1px green;
+    position: fixed;
+    inset: 0;
+}
+
+button {
+    background-color: var(--accent-color);
+    height: 44px;
+    width: 88px;
+    border-radius: var(--border-radius);
+    z-index: 3;
+}
+
+/* ----------------------------------------------------- */
+
+
+.barcode-overlay {
+    position: absolute;
+    inset: 35% 15%;
+    border: 2px solid var(--accent-color);
+    pointer-events: none;
+}
+
+#barcodeFeed {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+#barcodeFeed video,
+#barcodeFeed canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 3px solid green;
+}
+
+#barcodeFeed canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* ------------------------------------------------------ */
+#infoViewLayout {
+    border: 2px solid blue;
+    background-color: var(--background-color);
+    position: fixed;
+    inset: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* z-index: 10; */
+    margin-left: var(--spacing-lg);
+    margin-right: var(--spacing-lg);
+
+}
+
+#newPictureButton {}
+
+.cardContainer {
+    background-color: var(--background-color);
+}
+
+.card {
+    background-color: var(--secondary-color);
+}
+
+/* ------------------------------------------------------- */
+#loadingView p {
+    color: var(--text-color-light);
+}
+
+#rawData {
+    color: var(--text-color-light);
+}
