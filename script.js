@@ -4,16 +4,39 @@ const scanAgainButton = document.getElementById("scanAgainButton")
 const cameraView = document.getElementById("cameraView");
 const infoView = document.getElementById("infoView");
 const loadingView = document.getElementById("loadingView");
+const overlay = document.querySelector(".barcode-overlay");
+
+const nameEl = document.getElementById("productName");
+const brandEl = document.getElementById("productBrand");
+const imageEl = document.getElementById("productImage");
+const errorEl = document.getElementById("productError");
+const imageFallbackEl = document.getElementById("productImageFallback");
+const countriesEl = document.getElementById("productCountries");
+const originsEl = document.getElementById("productOrigins");
 
 let quaggaRunning = false;
 let state = null;
 let currentProduct = {
     barcode: null,
-    data: null,
+    name: null,
+    brand: null,
+    image: null,
+    countries: null,
+    origins: null,
     error: null
 };
 
 
+
+const mapOpenFoodFactsProduct = (product) => {
+    return {
+        name: product.product_name || null,
+        brand: product.brands || null,
+        image: product.image_small_url || null,
+        countries: product.countries || null,
+        origins: product.origins || null
+    };
+};
 
 
 
@@ -23,7 +46,7 @@ window.onload = () => {
 };
 
 
-function setState(next) {
+const setState = (next) => {
     if (state === next) return;
 
     const prev = state;
@@ -57,7 +80,7 @@ scanAgainButton.onclick = async () => {
 };
 
 // --------------------------------------------
-function startBarcodeScanner(onConfirmed) {
+const startBarcodeScanner = (onConfirmed) => {
     if (quaggaRunning) return;
 
     quaggaRunning = true;
@@ -109,6 +132,7 @@ function startBarcodeScanner(onConfirmed) {
         }
 
         if (hitCount >= REQUIRED_HITS) {
+            feedbackOnDetection();
             stopBarcodeScanner();
             onConfirmed({ code, raw: result });
         }
@@ -150,7 +174,7 @@ function startBarcodeScanner(onConfirmed) {
 
 
 
-function stopBarcodeScanner() {
+const stopBarcodeScanner = () => {
     if (!quaggaRunning) return;
 
     Quagga.offDetected();
@@ -179,72 +203,96 @@ function stopBarcodeScanner() {
 
 // ----------------------------------------------
 
-function renderInfoView() {
-    const pre = document.getElementById("rawData");
+const renderInfoView = () => {
+    // reset
+    nameEl.textContent = "";
+    brandEl.textContent = "";
+    countriesEl.textContent = "";
+    originsEl.textContent = "";
+    imageEl.src = "";
+    imageEl.style.display = "none";
+    imageFallbackEl.textContent = "";
+    errorEl.hidden = true;
 
     if (currentProduct.error) {
-        pre.textContent = currentProduct.error;
+        errorEl.textContent = currentProduct.error;
+        errorEl.hidden = false;
         return;
     }
 
-    if (!currentProduct.data) {
-        pre.textContent = "No product data";
-        return;
+    nameEl.textContent = currentProduct.name || "Unknown";
+    brandEl.textContent = currentProduct.brand || "Unknown";
+    countriesEl.textContent = currentProduct.countries || "Unknown";
+    originsEl.textContent = currentProduct.origins || "Unknown";
+
+    // Image
+    if (currentProduct.image) {
+        imageEl.src = currentProduct.image;
+        imageEl.style.display = "block";
+    } else {
+        imageFallbackEl.textContent = "No image available";
     }
-
-    const { product_name, brands } = currentProduct.data;
-
-    pre.textContent = `
-Product: ${product_name || "Unknown"}
-Brand: ${brands || "Unknown"}
-    `;
-}
+};
 
 
 
-function shutDownCapture() {
+
+
+
+const shutDownCapture = () => {
     stopBarcodeScanner();
 }
 
 
-function onBarcodeConfirmed({ code, raw }) {
-    currentProduct = {
-        barcode: code,
-        raw
-    };
+const onBarcodeConfirmed = ({ code }) => {
+    currentProduct.barcode = code;
+    currentProduct.error = null;
 
-    setState("loading");
-}
+    setTimeout(() => {
+        setState("loading");
+    }, 250);
+};
 
-async function enterLoading() {
+
+
+const enterLoading = async () => {
     try {
         const data = await fetchProductByBarcode(currentProduct.barcode);
 
         if (data.status !== 1) {
+            currentProduct.name = null;
+            currentProduct.brand = null;
+            currentProduct.image = null;
             currentProduct.error = "Product not found";
-            currentProduct.data = null;
         } else {
-            currentProduct.data = data.product;
+            const product = data.product;
+
+            Object.assign(
+                currentProduct,
+                mapOpenFoodFactsProduct(product)
+            );
             currentProduct.error = null;
         }
 
         setState("info");
     } catch (err) {
+        currentProduct.name = null;
+        currentProduct.brand = null;
+        currentProduct.image = null;
         currentProduct.error = "Network error";
-        currentProduct.data = null;
         setState("info");
     }
-}
+};
 
 
 
-async function fetchProductByBarcode(barcode) {
+const fetchProductByBarcode = async (barcode) => {
     const url = `https://world.openfoodfacts.org/api/v0/product/${barcode}.json`;
     return generalFetch(url);
 }
 
 
-async function generalFetch(url, options = {}) {
+const generalFetch = async (url, options = {}) => {
     try {
         const response = await fetch(url, {
             headers: {
@@ -259,6 +307,19 @@ async function generalFetch(url, options = {}) {
         return await response.json();
     } catch (error) {
         console.error("Fetch failed:", error);
-        throw error; // VIKTIGT
+        throw error;
+    }
+}
+
+const feedbackOnDetection = () => {
+    const flash = document.getElementById("flashOverlay");
+
+    if (flash) {
+        flash.classList.add("flash");
+        setTimeout(() => flash.classList.remove("flash"), 150);
+    }
+
+    if (navigator.vibrate) {
+        navigator.vibrate(80);
     }
 }

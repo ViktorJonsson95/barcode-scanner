@@ -12,25 +12,48 @@
     <div id="cameraView" class="view cameraView" hidden>
         <div id="cameraViewLayout">
             <div id="barcodeFeed"></div>
+            <div id="flashOverlay"></div>
             <div class="barcode-overlay"></div>
         </div>
     </div>
     <canvas id="canvas" hidden></canvas>
     <div class="infoView view" id="infoView" hidden>
         <div id="infoViewLayout">
-            <pre id="rawData"></pre>
-            <button id="scanAgainButton">New Picture</button>
-            <div class="cardContainer">
-                <div class="card"></div>
+            <div class="productCard">
+                <div class="infoCard" id="card-image">
+                    <h2>Image</h2>
+                    <img id="productImage" />
+                    <p id="productImageFallback"></p>
+                </div>
+                <div class="infoCard" id="card-name">
+                    <h2>Name</h2>
+                    <p id="productName"></p>
+                </div>
+                <div class="infoCard" id="card-brand">
+                    <h2>Brand</h2>
+                    <p id="productBrand"></p>
+                </div>
+                <div class="infoCard" id="card-countries">
+                    <h2>Countries where sold</h2>
+                    <p id="productCountries"></p>
+                </div>
+
+                <div class="infoCard" id="card-origins">
+                    <h2>Origins</h2>
+                    <p id="productOrigins"></p>
+                </div>
+                <p id="productError" hidden></p>
             </div>
+            <button id="scanAgainButton">Scan again</button>
         </div>
+
+    </div>
     </div>
     <div id="loadingView" class="view" hidden>
         <div class="loadingLayout">
             <p>Looking up product…</p>
         </div>
     </div>
-
 
     <script src="https://unpkg.com/@ericblade/quagga2/dist/quagga.min.js"></script>
     <script src="script.js"></script>
