@@ -105,7 +105,6 @@ button {
 
 /* ------------------------------------------------------ */
 #infoViewLayout {
-    border: 2px solid blue;
     background-color: var(--background-color);
     position: fixed;
     inset: 0;
